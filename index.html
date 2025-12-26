@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FICDE - Auxiliar de Enfermería Módulo 4</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --azul-oscuro: #1f2121;
+            --azul-marino: #134252;
+            --blanco: #ffffff;
+            --naranja: #e68161;
+            --naranja-oscuro: #a84d2f;
+            --gris-claro: #f5f5f5;
+            --gris-borde: #d1d5db;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--gris-claro);
+            color: var(--azul-oscuro);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--azul-marino) 0%, var(--azul-oscuro) 100%);
+            color: var(--blanco);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px 30px;
+            border-radius: 12px;
+        }
+
+        .logo-text {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--blanco);
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .header-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .nav-unidades {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn-unidad {
+            padding: 12px 16px;
+            border: 2px solid var(--gris-borde);
+            background: var(--blanco);
+            color: var(--azul-oscuro);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+        }
+
+        .btn-unidad:hover {
+            background: var(--gris-claro);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(19,66,82,0.15);
+        }
+
+        .btn-unidad.activo {
+            background: var(--azul-marino);
+            color: var(--blanco);
+            border-color: var(--azul-marino);
+        }
+
+        .contenido-unidad { display: none; }
+        .contenido-unidad.activo { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+        .ejercicio-tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 14px;
+            background: var(--blanco);
+            border: 2px solid var(--gris-borde);
+            color: var(--azul-oscuro);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .tab-btn:hover { background: var(--gris-claro); }
+        .tab-btn.activo { background: var(--naranja); color: var(--blanco); border-color: var(--naranja); }
+
+        .ejercicio-container {
+            background: var(--blanco);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .ejercicio-titulo {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--azul-marino);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pregunta {
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid var(--naranja);
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .pregunta-texto {
+            font-weight: 600;
+            color: var(--azul-oscuro);
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+
+        .opciones {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .opcion, .verdadero-falso {
+            padding: 12px 15px;
+            border: 2px solid var(--gris-borde);
+            background: var(--blanco);
+            color: var(--azul-oscuro);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+            font-weight: 500;
+            text-align: left;
+        }
+
+        .opcion:hover:not(:disabled), .verdadero-falso:hover:not(:disabled) {
+            background: var(--gris-claro);
+            transform: translateX(4px);
+        }
+
+        .opcion:disabled, .verdadero-falso:disabled { cursor: not-allowed; }
+
+        .opcion.seleccionada {
+            background: var(--naranja);
+            color: var(--blanco);
+            border-color: var(--naranja);
+        }
+
+        .opcion.correcta {
+            background: #10b981;
+            color: var(--blanco);
+            border-color: #10b981;
+        }
+
+        .opcion.incorrecta {
+            background: #ef4444;
+            color: var(--blanco);
+            border-color: #ef4444;
+        }
+
+        .verdadero-falso.correcta {
+            background: #10b981;
+            color: #ffffff;
+            border-color: #10b981;
+        }
+
+        .verdadero-falso.incorrecta {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #ef4444;
+        }
+
+        .respuesta-info {
+            background: #f0f9ff;
+            border-left: 4px solid #0284c7;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .respuesta-info.mostrar { display: block; }
+
+        .respuesta-info h4 {
+            color: #0284c7;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .respuesta-info p {
+            color: var(--azul-oscuro);
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .botones-ejercicio {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+        }
+
+        .btn-primario {
+            background: var(--naranja);
+            color: var(--blanco);
+        }
+
+        .btn-primario:hover:not(:disabled) {
+            background: var(--naranja-oscuro);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(230,129,97,0.3);
+        }
+
+        .btn-primario:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-secundario {
+            background: var(--gris-claro);
+            color: var(--azul-oscuro);
+            border: 2px solid var(--gris-borde);
+        }
+
+        .btn-secundario:hover { background: var(--blanco); }
+
+        .contador {
+            background: var(--azul-marino);
+            color: var(--blanco);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .puntuacion {
+            background: #10b981;
+            color: var(--blanco);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; gap: 10px; }
+            .logo-text { font-size: 1.8em; }
+            .header-title { font-size: 1em; }
+            .container { padding: 15px; margin: 15px auto; }
+            .nav-unidades { grid-template-columns: repeat(2,1fr); gap: 10px; }
+            .ejercicio-tabs { grid-template-columns: repeat(2,1fr); }
+            .ejercicio-container { padding: 15px; }
+            .btn-unidad, .tab-btn { font-size: 0.85em; padding: 10px 12px; }
+            .botones-ejercicio { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <div class="logo-text">FICDE</div>
+                <div class="header-title">
+                    Auxiliar de Enfermería - Módulo 4<br>
+                    Ergonomía, higiene, seguridad y enfermo terminal
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav-unidades">
+            <button class="btn-unidad activo" data-unidad="0">
+                🏃‍♀️ Unidad 1: Movimiento y ejercicio
+            </button>
+            <button class="btn-unidad" data-unidad="1">
+                🧼 Unidad 2: Higiene
+            </button>
+            <button class="btn-unidad" data-unidad="2">
+                🛡️ Unidad 3: Seguridad
+            </button>
+            <button class="btn-unidad" data-unidad="3">
+                🌅 Unidad 4: Enfermo terminal
+            </button>
+        </div>
+
+        <div id="unidades-contenido"></div>
+    </div>
+
+    <script>
+        const unidadesData = [
+            {
+                nombre: "Unidad 1: Movimiento y ejercicio",
+                icono: "🏃‍♀️",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "¿Qué consecuencia fisiológica importante tiene la inmovilidad prolongada en cama?",
+                            opciones: [
+                                "Aumento de la fuerza y del tono muscular",
+                                "Disminución de la fuerza, tono y tamaño muscular",
+                                "Mejora de la circulación y prevención de trombosis",
+                                "Aumento del índice metabólico basal"
+                            ],
+                            respuesta: 1,
+                            explicacion: "El reposo prolongado reduce fuerza, tono y tamaño muscular y aumenta el riesgo de complicaciones circulatorias y respiratorias."
+                        },
+                        {
+                            pregunta: "¿Cuál de los siguientes beneficios del ejercicio regular se menciona en el módulo?",
+                            opciones: [
+                                "Aumento de la presión arterial y del tejido adiposo",
+                                "Disminución de la eficiencia pulmonar",
+                                "Incremento de fuerza muscular, mejor eficiencia cardiaca y pulmonar",
+                                "Empeoramiento del patrón de sueño"
+                            ],
+                            respuesta: 2,
+                            explicacion: "El ejercicio mejora fuerza y tono muscular, eficiencia cardiaca y pulmonar, sueño, hemoglobina y disminuye la presión arterial y el tejido adiposo."
+                        },
+                        {
+                            pregunta: "¿Cuál de las siguientes definiciones corresponde a flexión?",
+                            opciones: [
+                                "Estirar y aumentar el ángulo entre partes que se mueven",
+                                "Mover una extremidad pintando un círculo",
+                                "Acto de doblarse, disminuyendo el ángulo entre las partes",
+                                "Girar una parte del cuerpo hacia fuera"
+                            ],
+                            respuesta: 2,
+                            explicacion: "La flexión es el acto de doblarse, disminuyendo el ángulo entre las partes que se mueven."
+                        },
+                        {
+                            pregunta: "¿Cuál es un principio básico correcto de mecánica corporal?",
+                            opciones: [
+                                "Levantar siempre doblando la cintura",
+                                "Mantener los pies juntos para mayor estabilidad",
+                                "Los músculos grandes se fatigan menos que los pequeños",
+                                "Es mejor levantar que deslizar al paciente"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Los músculos grandes se fatigan con menor rapidez; se recomienda usarlos flexionando rodillas y no la cintura."
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "La vida sedentaria se considera un factor importante en la génesis de coronariopatías, hipertensión, diabetes y obesidad.",
+                            respuesta: true,
+                            explicacion: "El módulo señala el sedentarismo como factor importante en estas enfermedades crónicas."
+                        },
+                        {
+                            pregunta: "Los ejercicios pasivos aumentan de forma importante la fuerza y el tono muscular.",
+                            respuesta: false,
+                            explicacion: "Los ejercicios pasivos previenen contracturas pero no incrementan fuerza ni tono, a diferencia de los isotónicos e isométricos."
+                        },
+                        {
+                            pregunta: "La estabilidad del cuerpo es mayor cuando la base de apoyo es amplia y el centro de gravedad está bajo.",
+                            respuesta: true,
+                            explicacion: "Se indica que base amplia, centro de gravedad bajo y línea de gravedad dentro de la base brindan mayor estabilidad."
+                        },
+                        {
+                            pregunta: "Tirar o deslizar a un paciente requiere más esfuerzo que levantarlo.",
+                            respuesta: false,
+                            explicacion: "Deslizar requiere menos esfuerzo porque no vence tanto la fuerza de gravedad como al levantar."
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "No muevo el músculo, solo aumento su tensión sin cambiar la longitud. Soy útil incluso en cama. ¿Qué tipo de ejercicio soy?",
+                            opciones: ["Pasivo", "Isométrico", "Isotónico", "Aeróbico"],
+                            respuesta: 1,
+                            explicacion: "El ejercicio isométrico aumenta la tensión muscular sin cambiar la longitud ni mover la articulación."
+                        },
+                        {
+                            pregunta: "Si no cambiás de postura ni protegés prominencias óseas, aparezco como un enrojecimiento que luego se ulcera. ¿Qué complicación soy?",
+                            opciones: ["Contractura muscular", "Úlcera por decúbito", "Esguince articular", "Hematoma"],
+                            respuesta: 1,
+                            explicacion: "Las úlceras por decúbito se forman por presión prolongada sobre prominencias óseas sin alivio."
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 2: Higiene",
+                icono: "🧼",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "¿Cuál es un objetivo básico de las intervenciones de enfermería en higiene?",
+                            opciones: [
+                                "Reducir el contacto del paciente con el personal",
+                                "Conservar la integridad de la piel y los tejidos cutáneos",
+                                "Evitar que el paciente participe en su autocuidado",
+                                "Limitar el baño a una vez por semana"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se busca conservar buena higiene, integridad de piel y boca, y fomentar confort y autoimagen del paciente."
+                        },
+                        {
+                            pregunta: "En cuanto al baño en cama, la temperatura recomendada del agua es:",
+                            opciones: [
+                                "60 °C o más",
+                                "46 °C o menos, agradable al tacto",
+                                "Entre 10 y 20 °C",
+                                "No es relevante, mientras haya jabón"
+                            ],
+                            respuesta: 1,
+                            explicacion: "El procedimiento indica agua caliente pero no excesiva, alrededor de 46 °C o menos, agradable al tacto."
+                        },
+                        {
+                            pregunta: "¿Cuál es la principal razón para lavar la zona genital desde adelante hacia atrás?",
+                            opciones: [
+                                "Mejor perfumado",
+                                "Evitar contaminar la uretra con gérmenes anales",
+                                "Ahorro de agua",
+                                "Secado más rápido"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Lavar desde adelante hacia atrás disminuye el riesgo de arrastrar bacterias del ano hacia el tracto urinario."
+                        },
+                        {
+                            pregunta: "Según la OMS, ¿cuándo debe realizarse la higiene de manos?",
+                            opciones: [
+                                "Solo al final del turno",
+                                "Solo si se ve suciedad visible",
+                                "Antes y después del contacto con el paciente y su entorno, y tras exposición a fluidos",
+                                "Solo antes de procedimientos quirúrgicos"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Se describen los 5 momentos: antes del contacto, antes de tarea aséptica, tras fluidos, después del paciente y después de su entorno."
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "La piel sana es la primera línea de defensa frente a infecciones.",
+                            respuesta: true,
+                            explicacion: "La piel íntegra protege de infecciones y lesiones de tejidos subyacentes y regula la temperatura."
+                        },
+                        {
+                            pregunta: "Los pacientes enfermos suelen tener mayor resistencia a infecciones, por lo que la higiene puede espaciarse.",
+                            respuesta: false,
+                            explicacion: "Se indica que la resistencia está disminuida, por lo que la higiene y eliminación de secreciones es aún más importante."
+                        },
+                        {
+                            pregunta: "Un buen aspecto e higiene personal pueden mejorar el ánimo y la autoimagen del paciente.",
+                            respuesta: true,
+                            explicacion: "El módulo destaca que sentirse limpio y presentable eleva el ánimo y refleja mejor salud mental."
+                        },
+                        {
+                            pregunta: "Durante el baño en cama es recomendable exponer al paciente al máximo para trabajar más cómodo.",
+                            respuesta: false,
+                            explicacion: "Se insiste en mantener la privacidad y cubrir la mayor parte del cuerpo, descubriendo solo la zona a lavar."
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Tengo cinco momentos clave en el día hospitalario, pero no soy medicación ni comida. Corto la transmisión de gérmenes con agua, jabón o alcohol. ¿Qué práctica soy?",
+                            opciones: ["Aseo bucal", "Lavado de manos", "Baño en cama", "Cambio de sábanas"],
+                            respuesta: 1,
+                            explicacion: "Los '5 momentos' se refieren explícitamente a la higiene de manos."
+                        },
+                        {
+                            pregunta: "Se me aplica en manos socialmente, en quirófano y en seco. Sin anillos ni esmalte brillo más. ¿Qué técnica describo?",
+                            opciones: ["Lavado social de manos", "Lavado de manos (social, quirúrgico y seco)", "Fricción de pies", "Desinfección de superficies"],
+                            respuesta: 1,
+                            explicacion: "El manual describe lavado social, quirúrgico y seco, con manos sin anillos ni esmalte."
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 3: Seguridad",
+                icono: "🛡️",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "¿Cuál es el objetivo principal de la acción de enfermería respecto a la seguridad del paciente?",
+                            opciones: [
+                                "Aumentar su autonomía sin importar el riesgo",
+                                "Prevenir lesiones accidentales al enfermo",
+                                "Limitar las visitas familiares",
+                                "Reducir costos del servicio"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se indica claramente que el objetivo es la prevención de lesiones accidentales."
+                        },
+                        {
+                            pregunta: "¿Cuál de los siguientes es un factor que aumenta el riesgo de accidentes en un paciente?",
+                            opciones: [
+                                "Visión normal y oído conservado",
+                                "Estado de conciencia alerta",
+                                "Alteración de facultades mentales o sensoriales",
+                                "Buena movilidad y fuerza"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Deterioro mental, visual, auditivo, desorientación o movilidad restringida aumentan el riesgo de caídas y accidentes."
+                        },
+                        {
+                            pregunta: "Un accidente de naturaleza mecánica frecuente en instituciones de salud es:",
+                            opciones: [
+                                "Intoxicación por medicamentos",
+                                "Caídas al levantarse de la cama o caminar por pisos resbalosos",
+                                "Quemaduras por calor excesivo",
+                                "Congelación por frío extremo"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se mencionan las caídas vinculadas a deambulación, sillas, duchas, pisos resbaladizos y desorden."
+                        },
+                        {
+                            pregunta: "Para que se inicie un incendio deben estar presentes:",
+                            opciones: [
+                                "Oxígeno y agua",
+                                "Combustible, calor y oxígeno",
+                                "Solo un material inflamable",
+                                "Solo una chispa eléctrica"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se describen los tres elementos: material combustible, calor suficiente y oxígeno."
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "Las barandillas de la cama y otros dispositivos de sujeción siempre son completamente seguros y sin riesgos.",
+                            respuesta: false,
+                            explicacion: "Se advierte que pacientes desorientados pueden enredarse y que sujeciones pueden impedir evacuar en caso de incendio."
+                        },
+                        {
+                            pregunta: "El personal de enfermería debe participar en programas de seguridad y comités para prevenir accidentes.",
+                            respuesta: true,
+                            explicacion: "Se indica que los programas de seguridad incluyen inspecciones y educación continua, con participación de enfermería."
+                        },
+                        {
+                            pregunta: "Los accidentes con sustancias químicas suelen deberse al uso incorrecto de preparados farmacéuticos.",
+                            respuesta: true,
+                            explicacion: "El módulo menciona que errores con medicamentos son causa frecuente de accidentes químicos."
+                        },
+                        {
+                            pregunta: "La ansiedad intensa y otros estados emocionales pueden afectar la capacidad de una persona para protegerse.",
+                            respuesta: true,
+                            explicacion: "Se indica que preocupación y angustia disminuyen la capacidad de juicio para evitar peligros."
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Si me alejás demasiado de tu cuerpo, hago que levantar un paciente sea mucho más pesado. La línea que marca mi posición pasa por tu pelvis y tus pies. ¿Qué concepto soy?",
+                            opciones: ["Centro de gravedad", "Base de apoyo", "Línea de gravedad", "Fricción"],
+                            respuesta: 2,
+                            explicacion: "La línea de gravedad, cuando se aleja del centro de la base de apoyo, aumenta el esfuerzo para mantener el equilibrio."
+                        },
+                        {
+                            pregunta: "Soy un enemigo silencioso en pasillos y habitaciones; si hay desorden y líquidos derramados, aumento las caídas. ¿Qué problema represento?",
+                            opciones: ["Accidente mecánico por caídas", "Accidente químico", "Accidente térmico", "Infección intrahospitalaria"],
+                            respuesta: 0,
+                            explicacion: "Se describen caídas por pisos resbalosos, sustancias derramadas y objetos en áreas de tránsito como accidentes mecánicos."
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 4: Enfermo terminal",
+                icono: "🌅",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "¿Cuál NO es una de las cinco etapas de la agonía descritas por el módulo?",
+                            opciones: [
+                                "Negación",
+                                "Enojo y hostilidad",
+                                "Regateo",
+                                "Euforia permanente"
+                            ],
+                            respuesta: 3,
+                            explicacion: "Las etapas son negación, enojo/hostilidad, regateo, depresión y agonía (aceptación), no euforia permanente."
+                        },
+                        {
+                            pregunta: "¿Cuál de los siguientes derechos de la persona moribunda se menciona explícitamente?",
+                            opciones: [
+                                "Ser engañado para mantenerle la esperanza",
+                                "No participar en decisiones sobre sus cuidados",
+                                "Morir en paz y con dignidad",
+                                "Ser aislado de sus familiares"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Entre los derechos figuran morir en paz y con dignidad, no padecer dolor y participar en decisiones de cuidado."
+                        },
+                        {
+                            pregunta: "En las necesidades físicas del moribundo, la pérdida de tono muscular puede producir:",
+                            opciones: [
+                                "Mejor control de esfínteres",
+                                "Facilidad para deglutir",
+                                "Incontinencia, dificultad para mantener posición y deglutir",
+                                "Menor necesidad de higiene"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Se describen falta de control de micción y defecación, incapacidad para deglutir y acumulación de secreciones."
+                        },
+                        {
+                            pregunta: "La muerte clínica se define por:",
+                            opciones: [
+                                "Solo la hipotermia",
+                                "Suspensión de función cardiovascular, respiratoria y nerviosa",
+                                "Descomposición orgánica avanzada",
+                                "Pérdida de la conciencia por algunos minutos"
+                            ],
+                            respuesta: 1,
+                            explicacion: "La muerte clínica incluye cese de función cardiaca, respiratoria y nerviosa, antes de la muerte biológica."
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "Durante la etapa de negación puede ser útil mantener una actitud que acepte que el paciente aún no está preparado para reconocer la gravedad.",
+                            respuesta: true,
+                            explicacion: "Se recomienda respetar la negación inicial, proporcionando apoyo sin forzar la aceptación."
+                        },
+                        {
+                            pregunta: "El enojo y la hostilidad de pacientes y familiares son reacciones normales en el proceso de agonía.",
+                            respuesta: true,
+                            explicacion: "El módulo señala que esta fase es comprensible y que el personal no debe responder con actitud defensiva."
+                        },
+                        {
+                            pregunta: "La audición suele ser el último sentido que se pierde en el moribundo.",
+                            respuesta: true,
+                            explicacion: "Se indica que, aunque no pueda responder, probablemente comprenda lo que se dice a su alrededor."
+                        },
+                        {
+                            pregunta: "En los cuidados postmortem no es necesario identificar el cuerpo porque ya no tiene implicancias legales.",
+                            respuesta: false,
+                            explicacion: "Se recalca la importancia de identificar el cuerpo con una o dos etiquetas para evitar problemas legales."
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Prometo que no morirás solo, que no padecerás dolor y que respetaré tus decisiones aunque sean distintas a las mías. ¿Qué documento ético recojo?",
+                            opciones: ["Derechos del paciente hospitalizado", "Derechos de las personas moribundas", "Código de bioseguridad", "Manual de higiene"],
+                            respuesta: 1,
+                            explicacion: "El módulo enumera los derechos de las personas moribundas, incluyendo no morir solo y no padecer dolor."
+                        },
+                        {
+                            pregunta: "Mis signos incluyen rigidez, livideces e inicio de descomposición. ¿A qué tipo de muerte correspondo?",
+                            opciones: ["Muerte clínica", "Muerte biológica", "Muerte cerebral", "Desmayo profundo"],
+                            respuesta: 1,
+                            explicacion: "La muerte biológica se caracteriza por hipotermia, rigidez, livideces y descomposición orgánica."
+                        }
+                    ]
+                }
+            }
+        ];
+
+        let unidadActual = 0;
+        let tipoEjercicioActual = "multipleChoice";
+        let indiceEjercicio = 0;
+        let respuestasUsuario = [];
+        let puntuacion = 0;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderizarUnidades();
+            renderizarEjercicio();
+
+            document.querySelectorAll('.btn-unidad').forEach((btn, index) => {
+                btn.addEventListener('click', function() {
+                    cambiarUnidad(index);
+                });
+            });
+        });
+
+        function renderizarUnidades() {
+            const contenedor = document.getElementById('unidades-contenido');
+            contenedor.innerHTML = '';
+
+            unidadesData.forEach((unidad, idx) => {
+                const div = document.createElement('div');
+                div.className = `contenido-unidad ${idx === unidadActual ? 'activo' : ''}`;
+                div.id = `unidad-${idx}`;
+                div.innerHTML = `
+                    <div class="ejercicio-tabs">
+                        <button class="tab-btn ${tipoEjercicioActual === 'multipleChoice' ? 'activo' : ''}" data-tipo="multipleChoice">
+                            ✓ Múltiple Opción
+                        </button>
+                        <button class="tab-btn ${tipoEjercicioActual === 'verdaderoFalso' ? 'activo' : ''}" data-tipo="verdaderoFalso">
+                            ✓ Verdadero/Falso
+                        </button>
+                        <button class="tab-btn ${tipoEjercicioActual === 'adivinanza' ? 'activo' : ''}" data-tipo="adivinanza">
+                            🎯 Adivinanza
+                        </button>
+                    </div>
+                    <div id="ejercicios-${idx}"></div>
+                `;
+                contenedor.appendChild(div);
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    cambiarTipoEjercicio(this.getAttribute('data-tipo'));
+                });
+            });
+        }
+
+        function renderizarEjercicio() {
+            const unidad = unidadesData[unidadActual];
+            const ejercicios = unidad.ejercicios[tipoEjercicioActual] || [];
+            if (ejercicios.length === 0) return;
+
+            const ejercicio = ejercicios[indiceEjercicio];
+            const contenedor = document.getElementById(`ejercicios-${unidadActual}`);
+
+            let html = `
+                <div class="contador">
+                    Pregunta ${indiceEjercicio + 1} de ${ejercicios.length}
+                </div>
+
+                <div class="ejercicio-container">
+                    <div class="ejercicio-titulo">
+                        ${tipoEjercicioActual === 'multipleChoice' ? '✓' : tipoEjercicioActual === 'verdaderoFalso' ? '⚖️' : '🎯'}
+                        ${unidad.nombre}
+                    </div>
+
+                    <div class="pregunta">
+                        <div class="pregunta-texto">${ejercicio.pregunta}</div>
+                        <div class="opciones" id="opciones-${indiceEjercicio}">
+            `;
+
+            if (tipoEjercicioActual === 'multipleChoice' || tipoEjercicioActual === 'adivinanza') {
+                ejercicio.opciones.forEach((opcion, idx) => {
+                    html += `
+                        <button class="opcion" data-idx="${idx}">
+                            ${String.fromCharCode(65 + idx)}) ${opcion}
+                        </button>
+                    `;
+                });
+            } else if (tipoEjercicioActual === 'verdaderoFalso') {
+                html += `
+                    <button class="verdadero-falso opcion" data-idx="true">
+                        ✓ Verdadero
+                    </button>
+                    <button class="verdadero-falso opcion" data-idx="false">
+                        ✗ Falso
+                    </button>
+                `;
+            }
+
+            html += `
+                        </div>
+                    </div>
+
+                    <div class="respuesta-info" id="respuesta-info">
+                        <h4>💡 Explicación:</h4>
+                        <p id="texto-explicacion"></p>
+                    </div>
+
+                    <div class="botones-ejercicio">
+                        <button class="btn btn-primario" id="btn-verificar">
+                            Verificar Respuesta
+                        </button>
+                        <button class="btn btn-secundario" id="btn-siguiente" style="display:none;">
+                            Siguiente Pregunta
+                        </button>
+                        <button class="btn btn-secundario" id="btn-reiniciar">
+                            Reiniciar Ejercicio
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            contenedor.innerHTML = html;
+
+            document.querySelectorAll('.opcion, .verdadero-falso').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (!this.disabled) {
+                        seleccionarOpcion(this.getAttribute('data-idx'));
+                    }
+                });
+            });
+
+            document.getElementById('btn-verificar').addEventListener('click', verificarRespuesta);
+            document.getElementById('btn-siguiente').addEventListener('click', siguientePregunta);
+            document.getElementById('btn-reiniciar').addEventListener('click', reiniciarEjercicio);
+        }
+
+        function seleccionarOpcion(indice) {
+            const botonesActuales = document.querySelectorAll('.opcion, .verdadero-falso');
+            botonesActuales.forEach(btn => btn.classList.remove('seleccionada'));
+
+            botonesActuales.forEach(btn => {
+                if (btn.getAttribute('data-idx') == indice) {
+                    btn.classList.add('seleccionada');
+                }
+            });
+
+            respuestasUsuario[indiceEjercicio] = indice;
+        }
+
+        function verificarRespuesta() {
+            const unidad = unidadesData[unidadActual];
+            const ejercicio = unidad.ejercicios[tipoEjercicioActual][indiceEjercicio];
+            const respuestaUsuario = respuestasUsuario[indiceEjercicio];
+
+            if (respuestaUsuario === undefined) {
+                alert('Por favor selecciona una opción antes de verificar');
+                return;
+            }
+
+            const respuestaCorrecta = String(ejercicio.respuesta);
+            const opciones = document.querySelectorAll('.opcion, .verdadero-falso');
+
+            opciones.forEach(opcion => {
+                opcion.disabled = true;
+                opcion.style.cursor = 'not-allowed';
+
+                const idx = opcion.getAttribute('data-idx');
+
+                if (idx === respuestaCorrecta) {
+                    opcion.classList.add('correcta');
+                } else if (idx === String(respuestaUsuario)) {
+                    opcion.classList.add('incorrecta');
+                }
+            });
+
+            document.getElementById('texto-explicacion').textContent = ejercicio.explicacion;
+            document.getElementById('respuesta-info').classList.add('mostrar');
+
+            if (String(respuestaUsuario) === respuestaCorrecta) {
+                puntuacion += 10;
+            }
+
+            document.getElementById('btn-verificar').style.display = 'none';
+            document.getElementById('btn-siguiente').style.display = 'inline-block';
+        }
+
+        function siguientePregunta() {
+            const unidad = unidadesData[unidadActual];
+            const totalPreguntas = unidad.ejercicios[tipoEjercicioActual].length;
+
+            if (indiceEjercicio < totalPreguntas - 1) {
+                indiceEjercicio++;
+                renderizarEjercicio();
+            } else {
+                mostrarResultados();
+            }
+        }
+
+        function mostrarResultados() {
+            const unidad = unidadesData[unidadActual];
+            const totalPreguntas = unidad.ejercicios[tipoEjercicioActual].length;
+            const porcentaje = Math.round((puntuacion / (totalPreguntas * 10)) * 100);
+
+            const contenedor = document.getElementById(`ejercicios-${unidadActual}`);
+            contenedor.innerHTML = `
+                <div class="puntuacion">
+                    🎉 ¡Has completado el ejercicio!
+                    <br><br>
+                    Puntuación: ${puntuacion} de ${totalPreguntas * 10} puntos
+                    <br>
+                    Porcentaje: ${porcentaje}%
+                </div>
+
+                <div class="botones-ejercicio">
+                    <button class="btn btn-primario" id="btn-reintentar">
+                        Reintentar Ejercicio
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('btn-reintentar').addEventListener('click', reiniciarEjercicio);
+        }
+
+        function cambiarUnidad(index) {
+            unidadActual = index;
+            indiceEjercicio = 0;
+            tipoEjercicioActual = 'multipleChoice';
+            respuestasUsuario = [];
+            puntuacion = 0;
+
+            document.querySelectorAll('.btn-unidad').forEach((btn, idx) => {
+                btn.classList.toggle('activo', idx === index);
+            });
+
+            document.querySelectorAll('.contenido-unidad').forEach((div, idx) => {
+                div.classList.toggle('activo', idx === index);
+            });
+
+            renderizarUnidades();
+            renderizarEjercicio();
+        }
+
+        function cambiarTipoEjercicio(tipo) {
+            tipoEjercicioActual = tipo;
+            indiceEjercicio = 0;
+            respuestasUsuario = [];
+            puntuacion = 0;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('activo'));
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.getAttribute('data-tipo') === tipo) {
+                    btn.classList.add('activo');
+                }
+            });
+
+            renderizarEjercicio();
+        }
+
+        function reiniciarEjercicio() {
+            indiceEjercicio = 0;
+            respuestasUsuario = [];
+            puntuacion = 0;
+            renderizarEjercicio();
+        }
+    </script>
+</body>
+</html>
